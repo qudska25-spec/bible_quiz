@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성경 골든벨</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ig-grad: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  --ig-purple: #833AB4;
+  --ig-pink:   #E1306C;
+  --ig-coral:  #F77737;
+  --ig-yellow: #FCAF45;
+  --bg:        #FAFAFA;
+  --white:     #FFFFFF;
+  --gray1:     #F0F0F0;
+  --gray2:     #DBDBDB;
+  --gray3:     #8E8E8E;
+  --gray4:     #262626;
+  --correct:   #00C851;
+  --wrong:     #FF4444;
+  --blue:      #0095F6;
+  --radius:    16px;
+  --shadow:    0 4px 24px rgba(0,0,0,0.09);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.14);
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--gray4);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── 헤더 ── */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray2);
+  padding: 0 16px;
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 10px;
+  height: 56px;
+}
+.header-logo {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: var(--ig-grad);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(220,39,67,0.3);
+}
+.header-title {
+  font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+  background: var(--ig-grad);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub { font-size: 11px; color: var(--gray3); margin-left: auto; white-space: nowrap; }
+
+/* ── 스토리 탭 ── */
+.story-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray2);
+  padding: 12px 16px;
+  display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none;
+}
+.story-bar::-webkit-scrollbar { display: none; }
+.story-item {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  cursor: pointer; flex-shrink: 0;
+  background: none; border: none;
+  transition: opacity .15s;
+}
+.story-item:hover { opacity: 0.8; }
+.story-ring {
+  width: 58px; height: 58px; border-radius: 50%;
+  padding: 2.5px;
+  background: var(--gray2);
+  transition: background .2s;
+}
+.story-ring.active { background: var(--ig-grad); }
+.story-avatar {
+  width: 100%; height: 100%; border-radius: 50%;
+  background: var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  border: 2px solid var(--white);
+}
+.story-label {
+  font-size: 11px; font-weight: 500; color: var(--gray4);
+  max-width: 64px; text-align: center; line-height: 1.3;
+}
+.story-item.active .story-label { color: var(--ig-pink); font-weight: 700; }
+
+/* ── 진행 스토리 바 ── */
+.story-progress {
+  background: var(--white);
+  padding: 10px 16px 6px;
+  border-bottom: 1px solid var(--gray1);
+  display: none;
+}
+.story-progress.show { display: block; }
+.sp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+.sp-label { font-size: 12px; font-weight: 600; color: var(--gray4); }
+.sp-score { font-size: 12px; color: var(--gray3); }
+.sp-bars { display: flex; gap: 3px; }
+.sp-bar {
+  flex: 1; height: 3px; background: var(--gray2); border-radius: 2px; overflow: hidden;
+}
+.sp-bar-fill { height: 100%; background: var(--ig-grad); border-radius: 2px; transition: width .4s; }
+
+/* ── 메인 ── */
+.main { max-width: 468px; margin: 0 auto; padding: 16px 12px 100px; }
+
+/* ── 포스트 카드 ── */
+.post-card {
+  background: var(--white);
+  border: 1px solid var(--gray2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  animation: fadeUp .3s ease;
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+.post-top {
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--gray1);
+}
+.post-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ig-grad);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0;
+}
+.post-username { font-size: 13px; font-weight: 700; color: var(--gray4); }
+.post-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 8px;
+  border-radius: 20px; margin-left: auto;
+  background: linear-gradient(135deg, rgba(131,58,180,.1), rgba(225,48,108,.1));
+  color: var(--ig-pink); border: 1px solid rgba(225,48,108,.2);
+}
+
+.post-body { padding: 20px 16px 16px; }
+
+.q-counter {
+  font-size: 11px; font-weight: 700; color: var(--gray3);
+  letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.q-counter::before {
+  content: ''; display: block;
+  width: 16px; height: 2px;
+  background: var(--ig-grad); border-radius: 1px;
+}
+
+.question-text {
+  font-size: 17px; font-weight: 700;
+  line-height: 1.6; color: var(--gray4);
+  margin-bottom: 20px; letter-spacing: -0.3px;
+}
+
+/* ── 입력 ── */
+.input-wrap { position: relative; margin-bottom: 12px; }
+.answer-input {
+  width: 100%; padding: 14px 16px;
+  border: 1.5px solid var(--gray2); border-radius: 12px;
+  font-family: inherit; font-size: 15px; font-weight: 500;
+  background: var(--bg); color: var(--gray4);
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.answer-input:focus { border-color: var(--ig-purple); box-shadow: 0 0 0 3px rgba(131,58,180,.12); }
+.answer-input.correct { border-color: var(--correct); background: #F0FFF4; box-shadow: 0 0 0 3px rgba(0,200,81,.1); }
+.answer-input.wrong   { border-color: var(--wrong);   background: #FFF5F5; box-shadow: 0 0 0 3px rgba(255,68,68,.1); }
+
+/* ── 버튼 ── */
+.btn-row { display: flex; gap: 8px; }
+.btn {
+  flex: 1; padding: 13px;
+  border: 1.5px solid var(--gray2); border-radius: 12px;
+  background: var(--white); color: var(--gray4);
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all .18s;
+}
+.btn:hover { border-color: var(--gray3); background: var(--gray1); }
+.btn.primary {
+  background: var(--ig-grad); color: #fff; border: none;
+  box-shadow: 0 4px 14px rgba(220,39,67,.3);
+}
+.btn.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(220,39,67,.4); }
+.btn.ghost { background: none; color: var(--ig-purple); border-color: var(--ig-purple); flex: 0 0 auto; padding: 13px 16px; }
+.btn.ghost:hover { background: rgba(131,58,180,.06); }
+
+/* ── 결과 박스 ── */
+.result-pill {
+  display: none;
+  margin-bottom: 12px;
+  padding: 13px 16px; border-radius: 12px;
+  animation: popIn .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:scale(1); } }
+.result-pill.correct { background: #F0FFF4; border: 1.5px solid #b2f5c8; }
+.result-pill.wrong   { background: #FFF5F5; border: 1.5px solid #ffc9c9; }
+.result-pill.hint    { background: #F5F0FF; border: 1.5px solid #d8c4f8; }
+.result-pill-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.result-icon { font-size: 18px; }
+.result-tag {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  padding: 2px 8px; border-radius: 20px;
+}
+.correct .result-tag { background: #c3fad8; color: #1a7a3c; }
+.wrong   .result-tag { background: #ffd5d5; color: #c0392b; }
+.hint    .result-tag { background: #e4d5ff; color: var(--ig-purple); }
+.result-answer { font-size: 17px; font-weight: 800; color: var(--gray4); letter-spacing: -0.3px; }
+.result-exp { font-size: 12px; color: var(--gray3); margin-top: 2px; }
+
+/* ── OX 버튼 ── */
+.ox-wrap { display: flex; gap: 12px; margin-bottom: 12px; }
+.ox-btn {
+  flex: 1; height: 96px; border-radius: 16px;
+  background: var(--bg); border: 2px solid var(--gray2);
+  cursor: pointer; font-size: 36px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; transition: all .2s; font-family: inherit;
+}
+.ox-btn span { font-size: 12px; font-weight: 700; color: var(--gray3); }
+.ox-btn:hover { transform: translateY(-3px); }
+.ox-btn.o-btn:hover { border-color: #E1306C; background: #FFF0F5; }
+.ox-btn.x-btn:hover { border-color: var(--ig-purple); background: #F5F0FF; }
+.ox-btn.correct-pick { border-color: var(--correct); background: #F0FFF4; }
+.ox-btn.wrong-pick   { border-color: var(--wrong); background: #FFF5F5; opacity: .55; }
+
+/* ── 네비 ── */
+.nav-row {
+  display: flex; gap: 10px; margin-top: 16px;
+}
+.nav-btn {
+  flex: 1; padding: 14px;
+  border: 1.5px solid var(--gray2); border-radius: 12px;
+  background: var(--white); color: var(--gray4);
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all .18s;
+}
+.nav-btn:hover:not(:disabled) { background: var(--gray1); }
+.nav-btn:disabled { opacity: .35; cursor: default; }
+.nav-btn.next {
+  background: var(--gray4); color: #fff; border-color: var(--gray4);
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.nav-btn.next:hover { background: #1a1a1a; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+
+/* ── 섹션 ── */
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── 암송구절 카드 ── */
+.verse-wrap { margin-bottom: 16px; }
+.verse-card {
+  background: var(--white);
+  border: 1px solid var(--gray2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.verse-head {
+  padding: 0;
+  height: 56px;
+  background: var(--ig-grad);
+  display: flex; align-items: center; padding: 0 16px;
+  justify-content: space-between;
+}
+.verse-ref { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
+.verse-num { color: rgba(255,255,255,.65); font-size: 12px; }
+.verse-body { padding: 20px 16px; }
+.verse-text {
+  font-size: 15px; font-weight: 500; line-height: 1.9;
+  color: var(--gray4); white-space: pre-wrap; letter-spacing: -0.2px;
+}
+.verse-text.blur { filter: blur(6px); cursor: pointer; user-select: none; transition: filter .3s; }
+.verse-hint {
+  text-align: center; margin-top: 10px;
+  font-size: 12px; color: var(--gray3);
+}
+.verse-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray1); }
+.verse-like {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 600; color: var(--gray3);
+  background: none; border: none; cursor: pointer; font-family: inherit;
+  transition: color .15s;
+}
+.verse-like:hover { color: var(--ig-pink); }
+.verse-reveal {
+  margin-left: auto;
+  font-size: 13px; font-weight: 700; color: var(--ig-purple);
+  background: rgba(131,58,180,.08); border: none;
+  border-radius: 8px; padding: 6px 14px; cursor: pointer; font-family: inherit;
+  transition: background .15s;
+}
+.verse-reveal:hover { background: rgba(131,58,180,.16); }
+
+/* ── 전체보기 ── */
+.list-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 0 10px; margin-bottom: 8px;
+  border-bottom: 2px solid var(--gray4);
+}
+.list-header h3 { font-size: 15px; font-weight: 800; }
+.list-cnt { font-size: 12px; color: var(--gray3); margin-left: auto; }
+.list-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; border-radius: 12px;
+  background: var(--white); border: 1px solid var(--gray2);
+  margin-bottom: 6px;
+  transition: box-shadow .15s;
+}
+.list-item:hover { box-shadow: var(--shadow); }
+.list-num {
+  min-width: 24px; height: 24px; border-radius: 50%;
+  background: var(--ig-grad); color: #fff;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.list-q { font-size: 13px; color: var(--gray4); line-height: 1.6; }
+.list-a {
+  display: inline-block; margin-top: 4px;
+  font-size: 12px; font-weight: 700; color: var(--correct);
+  background: #F0FFF4; padding: 2px 9px; border-radius: 20px;
+}
+.list-ox-badge {
+  min-width: 30px; height: 30px; border-radius: 50%;
+  font-size: 16px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.list-ox-badge.O { background: #FFF0F5; color: #E1306C; }
+.list-ox-badge.X { background: #F5F0FF; color: var(--ig-purple); }
+.list-exp { font-size: 11px; color: var(--gray3); margin-top: 3px; }
+
+/* ── 완료 화면 ── */
+.done-wrap {
+  background: var(--white);
+  border: 1px solid var(--gray2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.done-gradient {
+  height: 140px;
+  background: var(--ig-grad);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 56px;
+}
+.done-body { padding: 24px 20px; text-align: center; }
+.done-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+.done-sub { font-size: 14px; color: var(--gray3); margin-bottom: 20px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+.stat-box { background: var(--bg); border-radius: 12px; padding: 14px 8px; }
+.stat-n { font-size: 26px; font-weight: 800; background: var(--ig-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.stat-lbl { font-size: 11px; color: var(--gray3); margin-top: 2px; font-weight: 600; }
+.done-bar { height: 6px; background: var(--gray2); border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+.done-bar-fill { height: 100%; background: var(--ig-grad); border-radius: 3px; transition: width .8s cubic-bezier(.34,1.2,.64,1); }
+.done-btns { display: flex; gap: 8px; }
+
+/* ── 컨트롤 칩 ── */
+.chip-bar { padding: 10px 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 14px; border-radius: 20px;
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; border: 1.5px solid var(--gray2);
+  background: var(--white); color: var(--gray4); transition: all .18s;
+}
+.chip:hover { border-color: var(--gray3); }
+.chip.active { background: var(--gray4); color: #fff; border-color: var(--gray4); }
+.chip.gradient { background: var(--ig-grad); color: #fff; border: none; box-shadow: 0 3px 10px rgba(220,39,67,.25); }
+
+/* ── 스크롤 ── */
+::-webkit-scrollbar { width: 0; }
+
+@media (max-width: 480px) {
+  .ox-btn { height: 80px; font-size: 30px; }
+  .question-text { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="header">
+  <div class="header-logo">✝</div>
+  <span class="header-title">Bible Quiz</span>
+  <span class="header-sub">성경 골든벨 예상문제</span>
+</div>
+
+<!-- 스토리 탭 -->
+<div class="story-bar">
+  <button class="story-item active" onclick="switchTab(this,'단답형')">
+    <div class="story-ring active"><div class="story-avatar">📝</div></div>
+    <span class="story-label">단답형<br>150문제</span>
+  </button>
+  <button class="story-item" onclick="switchTab(this,'OX')">
+    <div class="story-ring"><div class="story-avatar">⭕</div></div>
+    <span class="story-label">OX 퀴즈<br>49문제</span>
+  </button>
+  <button class="story-item" onclick="switchTab(this,'암송')">
+    <div class="story-ring"><div class="story-avatar">📖</div></div>
+    <span class="story-label">암송구절<br>10개</span>
+  </button>
+  <button class="story-item" onclick="switchTab(this,'전체보기')">
+    <div class="story-ring"><div class="story-avatar">📋</div></div>
+    <span class="story-label">전체보기</span>
+  </button>
+</div>
+
+<!-- ── 단답형 ── -->
+<div id="sec-단답형" class="section active">
+  <div class="chip-bar">
+    <button class="chip" id="shuffleChip" onclick="toggleShuffle()">🔀 랜덤 출제</button>
+    <button class="chip" onclick="restartQuiz('단답형')">↺ 처음부터</button>
+  </div>
+  <div class="story-progress show" id="danProg">
+    <div class="sp-top">
+      <span class="sp-label" id="danLabel">0 / 150</span>
+      <span class="sp-score" id="danScoreText">✅ 0 &nbsp; ❌ 0</span>
+    </div>
+    <div class="sp-bars" id="danBars"></div>
+  </div>
+  <div class="main" id="danMain"></div>
+</div>
+
+<!-- ── OX ── -->
+<div id="sec-OX" class="section">
+  <div class="chip-bar">
+    <button class="chip" onclick="restartQuiz('OX')">↺ 처음부터</button>
+  </div>
+  <div class="story-progress show" id="oxProg">
+    <div class="sp-top">
+      <span class="sp-label" id="oxLabel">0 / 49</span>
+      <span class="sp-score" id="oxScoreText">✅ 0 &nbsp; ❌ 0</span>
+    </div>
+    <div class="sp-bars" id="oxBars"></div>
+  </div>
+  <div class="main" id="oxMain"></div>
+</div>
+
+<!-- ── 암송구절 ── -->
+<div id="sec-암송" class="section">
+  <div class="chip-bar">
+    <button class="chip" onclick="revealAllVerses()">📖 전체 보기</button>
+    <button class="chip" onclick="hideAllVerses()">🙈 전체 숨기기</button>
+  </div>
+  <div class="main" id="verseMain" style="padding-top:8px;"></div>
+</div>
+
+<!-- ── 전체보기 ── -->
+<div id="sec-전체보기" class="section">
+  <div class="main" style="padding-top:12px;" id="listMain"></div>
+</div>
+
+<script>
+// ═══════════ DATA ═══════════
+const danData = [
+  {q:"하나님께서 세상을 창조하신 책의 이름은 무엇인가?", a:"창세기"},
+  {q:"하나님께서 몇 일 동안 세상을 창조하셨는가?", a:"6일"},
+  {q:"하나님께서 사람을 창조하신 첫 번째 사람의 이름은 무엇인가?", a:"아담"},
+  {q:"하나님께서 아담의 갈비뼈로 만드신 여자의 이름은 무엇인가?", a:"하와"},
+  {q:"하나님께서 아담과 하와를 살게 하신 동산의 이름은 무엇인가?", a:"에덴동산"},
+  {q:"아담의 아들 중에서 형 가인이 죽인 동생의 이름은 무엇인가?", a:"아벨"},
+  {q:"하나님께서 홍수 심판 때 노아에게 만들게 하신 것은 무엇인가?", a:"방주"},
+  {q:"홍수 후 하나님께서 노아와 약속하시며 보여주신 표징은 무엇인가?", a:"무지개"},
+  {q:"노아의 세 아들의 이름은 무엇인가?", a:"셈, 함, 야벳"},
+  {q:"사람들이 교만하여 하나님께 대항하려다 언어가 흩어진 사건은 무엇인가?", a:"바벨탑 사건"},
+  {q:"하나님께서 \"믿음의 조상\"으로 부르신 사람은 누구인가?", a:"아브라함"},
+  {q:"하나님께서 아브라함에게 약속으로 주신 아들의 이름은 무엇인가?", a:"이삭"},
+  {q:"이삭의 아내의 이름은 무엇인가?", a:"리브가"},
+  {q:"이삭의 쌍둥이 아들 두 사람의 이름은 무엇인가?", a:"에서, 야곱"},
+  {q:"하나님께서 야곱에게 새롭게 주신 이름은 무엇인가?", a:"이스라엘"},
+  {q:"야곱의 아들 중 형들에게 팔려 애굽으로 간 아들의 이름은 무엇인가?", a:"요셉"},
+  {q:"요셉이 형들에게 팔려간 나라의 이름은 무엇인가?", a:"애굽"},
+  {q:"하나님께서 요셉을 높여 애굽에서 맡기신 직분은 무엇인가?", a:"총리"},
+  {q:"하나님께서 이스라엘 백성을 애굽에서 인도하여 내보내실 때 사용하신 지도자는 누구인가?", a:"모세"},
+  {q:"모세를 아기 때 나일강에서 건져 키운 사람은 누구인가?", a:"바로의 딸"},
+  {q:"하나님께서 모세를 부르실 때 나타나신 특별한 모습은 무엇인가?", a:"떨기나무 불꽃"},
+  {q:"하나님께서 모세를 통해 애굽에 내리신 재앙의 수는 몇 가지인가?", a:"10가지"},
+  {q:"이스라엘 백성이 애굽을 떠날 때 기념한 절기는 무엇인가?", a:"유월절"},
+  {q:"하나님께서 모세를 통해 갈라지게 하신 바다는 무엇인가?", a:"홍해"},
+  {q:"하나님께서 광야에서 이스라엘 백성에게 내려주신 음식은 무엇인가?", a:"만나"},
+  {q:"하나님께서 십계명을 주신 산의 이름은 무엇인가?", a:"시내산"},
+  {q:"모세가 죽은 후 이스라엘 백성을 가나안으로 인도한 지도자는 누구인가?", a:"여호수아"},
+  {q:"여호수아가 하나님의 방법대로 무너뜨린 성의 이름은 무엇인가?", a:"여리고성"},
+  {q:"하나님께서 사사 시대에 힘을 주셔서 블레셋과 싸우게 하신 사사는 누구인가?", a:"삼손"},
+  {q:"삼손의 힘이 약해지게 된 이유는 무엇인가?", a:"머리카락이 잘렸기 때문"},
+  {q:"룻이 끝까지 따르기로 선택한 시어머니의 이름은 무엇인가?", a:"나오미"},
+  {q:"하나님께서 이스라엘의 첫 번째 왕으로 세우신 사람은 누구인가?", a:"사울"},
+  {q:"소년 다윗이 물맷돌로 쓰러뜨린 블레셋 장수의 이름은 무엇인가?", a:"골리앗"},
+  {q:"다윗이 왕이 되기 전에 했던 직업은 무엇인가?", a:"목동"},
+  {q:"하나님께서 다윗의 아들 솔로몬에게 주신 특별한 것은 무엇인가?", a:"지혜"},
+  {q:"솔로몬이 하나님을 위해 건축한 건물은 무엇인가?", a:"성전"},
+  {q:"선지자 엘리야가 갈멜산에서 하나님이 참 하나님이심을 증명하기 위해 하늘에서 내리게 한 것은 무엇인가?", a:"불"},
+  {q:"하나님께서 요나를 보내어 회개를 전하게 하신 도시의 이름은 무엇인가?", a:"니느웨"},
+  {q:"요나가 바다에 던져진 후 들어가게 된 것은 무엇인가?", a:"큰 물고기"},
+  {q:"다니엘이 하나님께 기도하다가 들어가게 된 곳은 어디인가?", a:"사자굴"},
+  {q:"다니엘의 세 친구가 믿음을 지키다가 던져진 곳은 어디인가?", a:"풀무불"},
+  {q:"하나님께서 유대 민족을 구하시기 위해 왕비로 세우신 여인의 이름은 무엇인가?", a:"에스더"},
+  {q:"에스더를 도와 유대인을 구한 사람의 이름은 무엇인가?", a:"모르드개"},
+  {q:"느헤미야가 귀환 후 다시 건축한 것은 무엇인가?", a:"예루살렘 성벽"},
+  {q:"욥이 고난 중에도 끝까지 믿음을 지킨 대상은 누구인가?", a:"하나님"},
+  {q:"시편은 주로 하나님께 드리는 무엇의 내용인가?", a:"찬양"},
+  {q:"잠언은 어떤 삶을 위한 지혜를 가르치는 책인가?", a:"지혜로운 삶"},
+  {q:"전도서는 인생의 무엇에 대해 깊이 생각하게 하는 책인가?", a:"의미와 허무"},
+  {q:"이사야는 하나님의 말씀을 전한 어떤 사람인가?", a:"선지자"},
+  {q:"남유다 백성이 죄로 인해 포로로 잡혀간 나라는 어디인가?", a:"바벨론"},
+  {q:"하나님께서 아브라함을 부르시기 전에 살고 있던 고향의 이름은 무엇인가?", a:"우르"},
+  {q:"아브라함의 조카 롯이 살다가 멸망을 당한 도시의 이름은 무엇인가?", a:"소돔"},
+  {q:"하나님께서 소돔과 고모라를 멸망시키신 이유는 무엇인가?", a:"죄악이 심했기 때문"},
+  {q:"하나님께서 아브라함에게 시험으로 바치라고 하신 아들의 이름은 무엇인가?", a:"이삭"},
+  {q:"에서가 야곱에게 팥죽 한 그릇에 판 것은 무엇인가?", a:"장자의 권리"},
+  {q:"야곱이 가장 사랑했던 아내의 이름은 무엇인가?", a:"라헬"},
+  {q:"요셉이 형들에게 미움을 받은 이유 중 하나인 특별한 옷은 무엇인가?", a:"채색 옷"},
+  {q:"하나님께서 요셉에게 미래를 알게 하신 방법은 무엇인가?", a:"꿈"},
+  {q:"애굽에서 왕을 부르는 칭호는 무엇인가?", a:"바로"},
+  {q:"모세의 형으로서 함께 하나님의 일을 도운 사람은 누구인가?", a:"아론"},
+  {q:"하나님께서 애굽에 내리신 열 번째 재앙은 무엇인가?", a:"장자의 죽음"},
+  {q:"유월절은 하나님께서 이스라엘 백성을 어디에서 구원하신 것을 기념하는 절기인가?", a:"애굽"},
+  {q:"하나님께서 이스라엘 백성을 광야에서 몇 년 동안 훈련시키셨는가?", a:"40년"},
+  {q:"여호수아가 보낸 정탐꾼들을 숨겨준 여인의 이름은 무엇인가?", a:"라합"},
+  {q:"하나님께서 기드온의 군사를 줄이셔서 남게 하신 최종 인원은 몇 명인가?", a:"300명"},
+  {q:"하나님께서 이스라엘을 다스리게 하신 여성 사사의 이름은 무엇인가?", a:"드보라"},
+  {q:"어린 사무엘이 하나님의 음성을 처음 들은 장소는 어디인가?", a:"성전"},
+  {q:"사울 왕이 하나님께 버림받은 가장 큰 이유는 무엇인가?", a:"불순종"},
+  {q:"다윗이 사울 왕을 피해 도망다니게 된 이유는 무엇인가?", a:"사울의 질투 때문"},
+  {q:"다윗과 깊은 우정을 나눈 사울 왕의 아들의 이름은 무엇인가?", a:"요나단"},
+  {q:"솔로몬 왕의 아버지인 이스라엘 왕의 이름은 무엇인가?", a:"다윗"},
+  {q:"솔로몬 이후 나라가 둘로 나뉘게 된 때의 왕은 누구인가?", a:"르호보암"},
+  {q:"북이스라엘의 왕 중에서 우상숭배로 유명했던 왕의 이름은 무엇인가?", a:"아합"},
+  {q:"아합 왕의 아내로서 악한 영향을 준 여인의 이름은 무엇인가?", a:"이세벨"},
+  {q:"엘리야가 도망가서 하나님을 만난 산의 이름은 무엇인가?", a:"호렙산"},
+  {q:"선지자 엘리야의 뒤를 이어 사역한 제자의 이름은 무엇인가?", a:"엘리사"},
+  {q:"아람 군대 장관 나아만이 앓고 있던 병은 무엇인가?", a:"나병"},
+  {q:"나아만이 치유받기 위해 몸을 씻었던 강의 이름은 무엇인가?", a:"요단강"},
+  {q:"히스기야 왕이 병들었을 때 하나님께 드린 것은 무엇인가?", a:"기도"},
+  {q:"요시야 왕이 나라를 바로잡기 위해 시행한 것은 무엇인가?", a:"종교 개혁"},
+  {q:"유다를 멸망시키고 백성을 포로로 끌고 간 나라의 이름은 무엇인가?", a:"바벨론"},
+  {q:"다니엘과 함께 신앙을 지킨 친구들의 수는 몇 명인가?", a:"3명"},
+  {q:"에스더를 키워준 보호자의 이름은 무엇인가?", a:"모르드개"},
+  {q:"하만이 유대인을 죽이려고 세운 계획은 무엇인가?", a:"학살 계획"},
+  {q:"에스더가 민족을 위해 금식한 기간은 며칠인가?", a:"3일"},
+  {q:"느헤미야가 왕궁에서 맡고 있던 직책은 무엇인가?", a:"술 맡은 관원"},
+  {q:"느헤미야가 예루살렘 성벽을 재건하는 데 걸린 기간은 얼마인가?", a:"52일"},
+  {q:"욥과 함께 대화하며 논쟁했던 친구들의 수는 몇 명인가?", a:"3명"},
+  {q:"시편을 가장 많이 기록한 사람은 누구인가?", a:"다윗"},
+  {q:"잠언을 기록한 대표적인 왕은 누구인가?", a:"솔로몬"},
+  {q:"선지자 이사야가 본 환상 속에서 계신 분은 누구인가?", a:"하나님"},
+  {q:"눈물의 선지자로 불리는 사람은 누구인가?", a:"예레미야"},
+  {q:"에스겔이 환상 가운데 본 마른 뼈는 무엇을 상징하는가?", a:"이스라엘의 회복"},
+  {q:"호세아가 결혼을 통해 보여준 하나님의 사랑의 대상은 어떤 여인이었는가?", a:"음란한 여인"},
+  {q:"요엘 선지자가 예언한 것은 무엇이 부어지는 사건인가?", a:"성령"},
+  {q:"아모스가 본래 가지고 있던 직업은 무엇인가?", a:"목자"},
+  {q:"오바댜 선지자가 심판을 예언한 민족은 누구인가?", a:"에돔"},
+  {q:"미가 선지자가 강조한 하나님의 뜻은 무엇인가?", a:"정의와 사랑"},
+  {q:"나훔 선지자가 멸망을 예언한 도시는 어디인가?", a:"니느웨"},
+  {q:"하박국 선지자가 하나님께 던진 질문의 주제는 무엇인가?", a:"악과 고통의 문제"},
+  {q:"아담과 하와 이후에 하나님께서 허락하신 아들의 이름은 무엇인가?", a:"셋"},
+  {q:"하나님과 동행하다가 죽음을 보지 않고 옮겨진 사람은 누구인가?", a:"에녹"},
+  {q:"하나님께서 노아 시대에 홍수로 세상을 심판하신 기간은 며칠 동안 비가 내렸는가?", a:"40일"},
+  {q:"바벨탑 사건에서 하나님께서 사람들의 언어를 혼잡하게 하신 이유는 무엇인가?", a:"인간의 교만 때문"},
+  {q:"이삭이 우물을 두고 다툼 후에 얻은 우물의 이름 중 하나는 무엇인가?", a:"르호봇"},
+  {q:"야곱이 얍복강에서 씨름한 대상은 누구인가?", a:"하나님"},
+  {q:"요셉의 친동생으로 같은 어머니에게서 태어난 동생의 이름은 무엇인가?", a:"베냐민"},
+  {q:"모세가 반석을 쳐서 물을 나오게 한 장소의 사건은 무엇을 나타내는가?", a:"하나님의 공급"},
+  {q:"하나님께서 십계명 중 첫 번째로 명령하신 내용은 무엇인가?", a:"하나님 외에 다른 신을 두지 말라"},
+  {q:"여호수아라는 이름의 뜻은 무엇인가?", a:"여호와는 구원이시다"},
+  {q:"삼손의 힘의 비밀을 알아내고 배신한 여인의 이름은 무엇인가?", a:"들릴라"},
+  {q:"어린 사무엘을 부르신 분은 누구인가?", a:"하나님"},
+  {q:"다윗이 범죄하여 빼앗은 여인의 이름은 무엇인가?", a:"밧세바"},
+  {q:"선지자 엘리야가 하늘로 올라간 방법은 무엇인가?", a:"불수레"},
+  {q:"엘리사가 엘리야에게 구한 것은 무엇인가?", a:"영감의 갑절"},
+  {q:"히스기야 왕이 병에서 회복될 때 하나님께서 보여주신 표징은 무엇인가?", a:"해 그림자가 뒤로 물러감"},
+  {q:"다니엘이 하루에 하나님께 기도한 횟수는 몇 번인가?", a:"3번"},
+  {q:"에스더가 왕비가 되었을 때 섬긴 왕의 이름은 무엇인가?", a:"아하수에로"},
+  {q:"느헤미야와 함께 예루살렘 회복에 힘쓴 율법학자의 이름은 무엇인가?", a:"에스라"},
+  {q:"노아가 방주에서 나온 후 하나님께 드린 것은 무엇인가?", a:"제사"},
+  {q:"하나님께서 아브라함과 맺으신 언약의 표시로 주신 것은 무엇인가?", a:"할례"},
+  {q:"롯의 아내가 하나님의 말씀에 불순종하여 변한 것은 무엇인가?", a:"소금기둥"},
+  {q:"이삭이 블레셋 사람들과 다투었던 이유가 된 것은 무엇인가?", a:"우물"},
+  {q:"야곱이 형 에서를 피해 도망가던 중 꿈에서 본 것은 무엇인가?", a:"사다리"},
+  {q:"요셉이 감옥에 있을 때 함께 있었던 두 사람의 직업은 무엇인가?", a:"술 맡은 관원과 떡 굽는 관원"},
+  {q:"모세가 십계명을 받으러 올라간 산의 이름은 무엇인가?", a:"시내산"},
+  {q:"이스라엘 백성이 금송아지를 만든 이유는 무엇인가?", a:"하나님을 대신할 신을 만들기 위해"},
+  {q:"여호수아가 가나안 정복 후 이스라엘 백성에게 섬길 대상을 선택하라고 한 대상은 누구인가?", a:"하나님"},
+  {q:"기드온이 하나님의 뜻을 확인하기 위해 사용한 것은 무엇인가?", a:"양털"},
+  {q:"삼손이 죽을 때 무너뜨린 건물은 무엇인가?", a:"블레셋 신전"},
+  {q:"사무엘이 사울에게 기름을 부어 세운 직분은 무엇인가?", a:"왕"},
+  {q:"다윗이 하나님 앞에서 춤을 춘 이유는 무엇인가?", a:"언약궤가 돌아왔기 때문"},
+  {q:"솔로몬이 재판에서 참된 어머니를 가려낸 방법은 무엇인가?", a:"아이를 나누라고 명령함"},
+  {q:"엘리야가 까마귀에게 공급받은 것은 무엇인가?", a:"음식"},
+  {q:"엘리사가 죽은 아이를 살린 사건에서 아이의 어머니는 누구인가?", a:"수넴 여인"},
+  {q:"북이스라엘이 멸망하고 포로로 끌려간 나라는 어디인가?", a:"앗수르"},
+  {q:"남유다가 멸망하기 전 마지막 왕의 이름은 무엇인가?", a:"시드기야"},
+  {q:"다니엘이 해석한 느부갓네살 왕의 꿈 속 큰 신상은 무엇을 의미하는가?", a:"여러 나라의 역사"},
+  {q:"사드락, 메삭, 아벳느고가 풀무불 속에서도 타지 않은 이유는 무엇인가?", a:"하나님이 함께하셨기 때문"},
+  {q:"에스더가 왕 앞에 나아가기 전에 준비한 것은 무엇인가?", a:"금식"},
+  {q:"하만이 모르드개를 죽이기 위해 준비한 것은 무엇인가?", a:"나무(장대)"},
+  {q:"느헤미야가 성벽을 재건할 때 사람들이 한 손에 들었던 것은 무엇인가?", a:"무기"},
+  {q:"욥이 모든 것을 잃은 후에도 끝까지 붙든 것은 무엇인가?", a:"믿음"},
+  {q:"시편에서 하나님을 목자로 표현한 대표적인 시편은 무엇인가?", a:"시편 23편"},
+  {q:"잠언에서 지혜의 시작은 무엇이라고 하는가?", a:"여호와를 경외하는 것"},
+  {q:"전도서에서 반복되는 인생에 대한 표현은 무엇인가?", a:"헛되고 헛되다"},
+  {q:"이사야서에서 예언된 오실 메시아의 특징 중 하나는 무엇인가?", a:"고난받는 종"},
+  {q:"예레미야가 하나님의 말씀을 전하다 겪은 어려움은 무엇인가?", a:"박해"},
+  {q:"에스겔이 본 환상에서 하나님의 영광이 떠났다가 다시 돌아오는 것은 무엇을 의미하는가?", a:"회복"}
+];
+
+const oxData = [
+  {q:"하나님은 6일 동안 세상을 창조하셨다.", a:"O"},
+  {q:"아담과 하와는 에덴동산에서 쫓겨났다.", a:"O"},
+  {q:"가인은 아벨을 죽인 후 하나님께 칭찬을 받았다.", a:"X", exp:"가인은 아벨을 죽인 후 벌을 받았다."},
+  {q:"노아의 방주에는 노아 가족 8명이 탔다.", a:"O"},
+  {q:"홍수 후 하나님은 다시는 물로 심판하지 않겠다고 약속하셨다.", a:"O"},
+  {q:"바벨탑 사건 이후 사람들은 같은 언어를 사용하게 되었다.", a:"X", exp:"언어가 흩어졌다."},
+  {q:"아브라함은 믿음으로 하나님을 따라갔다.", a:"O"},
+  {q:"이스마엘은 아브라함의 첫 번째 아들이었다.", a:"O"},
+  {q:"야곱은 에서를 속이지 않았다.", a:"X", exp:"장자권과 축복을 속여 받았다."},
+  {q:"요셉은 애굽에서 종으로 시작했다.", a:"O"},
+  {q:"모세는 애굽에서 태어났다.", a:"O"},
+  {q:"모세는 가나안 땅에 들어갔다.", a:"X", exp:"들어가지 못했다."},
+  {q:"십계명은 시내산에서 주어졌다.", a:"O"},
+  {q:"여호수아는 여리고성을 평화 협상으로 정복했다.", a:"X", exp:"하나님 방법대로 성을 돌았다."},
+  {q:"삼손은 머리카락이 잘려도 힘이 유지되었다.", a:"X", exp:"머리카락이 잘린 후 힘을 잃었다."},
+  {q:"사무엘은 어린 시절 성전에서 자랐다.", a:"O"},
+  {q:"사울은 끝까지 하나님께 순종했다.", a:"X", exp:"불순종으로 버림받았다."},
+  {q:"다윗은 골리앗을 칼로 물리쳤다.", a:"X", exp:"물맷돌로 물리쳤다."},
+  {q:"솔로몬은 하나님께 지혜를 구했다.", a:"O"},
+  {q:"엘리야는 죽음을 경험했다.", a:"X", exp:"죽지 않고 승천했다."},
+  {q:"요나는 하나님의 명령에 처음부터 순종했다.", a:"X", exp:"도망갔다."},
+  {q:"다니엘은 바벨론에서 포로가 되었다.", a:"O"},
+  {q:"사드락, 메삭, 아벳느고는 사자굴에 들어갔다.", a:"X", exp:"풀무불에 들어갔다."},
+  {q:"에스더는 유대 민족을 구하는 데 쓰임받았다.", a:"O"},
+  {q:"모르드개는 하만에게 절했다.", a:"X", exp:"절하지 않았다."},
+  {q:"하만은 결국 자신의 계획대로 성공했다.", a:"X", exp:"실패하고 죽었다."},
+  {q:"느헤미야는 왕이었다.", a:"X", exp:"술 맡은 관원이었다."},
+  {q:"에스라는 율법을 가르친 사람이다.", a:"O"},
+  {q:"욥은 모든 고난 중에도 하나님을 저주했다.", a:"X", exp:"하나님을 원망하지 않았다."},
+  {q:"시편은 한 사람이 모두 기록했다.", a:"X", exp:"여러 사람이 기록했다."},
+  {q:"잠언은 지혜에 관한 책이다.", a:"O"},
+  {q:"전도서는 인생이 의미 없다고만 말한다.", a:"X", exp:"하나님 중심 삶의 의미를 말한다."},
+  {q:"이사야는 메시아를 예언했다.", a:"O"},
+  {q:"예레미야는 기쁨의 선지자로 불린다.", a:"X", exp:"눈물의 선지자로 불린다."},
+  {q:"에스겔은 마른 뼈 환상을 보았다.", a:"O"},
+  {q:"다니엘은 왕이 되었다.", a:"X", exp:"고위 관리였지 왕은 아님."},
+  {q:"호세아는 하나님의 사랑을 결혼으로 표현했다.", a:"O"},
+  {q:"요엘은 성령 강림을 예언했다.", a:"O"},
+  {q:"아모스는 왕이었다.", a:"X", exp:"목자였다."},
+  {q:"오바댜는 에돔의 심판을 예언했다.", a:"O"},
+  {q:"미가는 정의와 사랑을 강조했다.", a:"O"},
+  {q:"나훔은 니느웨의 회복을 예언했다.", a:"X", exp:"멸망을 예언했다."},
+  {q:"하박국은 하나님의 공의에 대해 질문했다.", a:"O"},
+  {q:"셋은 아담과 하와의 첫 아들이다.", a:"X", exp:"셋은 셋째 아들이다."},
+  {q:"에녹은 하나님과 동행했다.", a:"O"},
+  {q:"롯은 소돔에서 구원받았다.", a:"O"},
+  {q:"이삭은 아브라함의 독자였다.", a:"X", exp:"이스마엘도 있음."},
+  {q:"야곱은 하나님과 씨름했다.", a:"O"},
+  {q:"성경의 첫 책은 출애굽기이다.", a:"X", exp:"창세기이다."}
+];
+
+const verseData = [
+  {ref:"창세기 1:1", text:"태초에 하나님이 천지를 창조하시니라"},
+  {ref:"미가 6:8", text:"사람아 주께서 선한 것이 무엇임을 네게 보이셨나니\n여호와께서 네게 구하시는 것은 오직 정의를 행하며 인자를 사랑하며\n겸손하게 네 하나님과 함께 행하는 것이 아니냐"},
+  {ref:"시편 23:1", text:"여호와는 나의 목자시니 내게 부족함이 없으리로다"},
+  {ref:"잠언 1:7", text:"여호와를 경외하는 것이 지식의 근본이거늘\n미련한 자는 지혜와 훈계를 멸시하느니라"},
+  {ref:"신명기 6:5", text:"너는 마음을 다하고 뜻을 다하고 힘을 다하여\n네 하나님 여호와를 사랑하라"},
+  {ref:"여호수아 1:7", text:"오직 강하고 극히 담대하여 나의 종 모세가 네게 명령한\n그 율법을 다 지켜 행하고 우로나 좌로나 치우치지 말라\n그리하면 어디로 가든지 형통하리니"},
+  {ref:"이사야 41:10", text:"두려워하지 말라 내가 너와 함께 함이라\n놀라지 말라 나는 네 하나님이 됨이라\n내가 너를 굳세게 하리라 참으로 너를 도와 주리라\n참으로 나의 의로운 오른손으로 너를 붙들리라"},
+  {ref:"시편 16:8", text:"내가 여호와를 항상 내 앞에 모심이여\n그가 나의 오른쪽에 계시므로 내가 흔들리지 아니하리로다"},
+  {ref:"신명기 8:3", text:"사람이 떡으로만 사는 것이 아니요\n여호와의 입에서 나오는 모든 말씀으로 사는 줄을\n네가 알게 하려 하심이니라"},
+  {ref:"시편 18:2", text:"여호와는 나의 반석이시요 나의 요새시요 나를 건지시는 이시요\n나의 하나님이시오 내가 그 안에 피할 나의 바위시요\n나의 방패시요 나의 구원의 뿔이시요 나의 산성이시로다"}
+];
+
+// ═══════════ STATE ═══════════
+let danS = { idx: [...Array(danData.length).keys()], cur:0, ok:0, no:0, done:new Array(danData.length).fill(false), shuffled:false, finished:false };
+let oxS  = { idx: [...Array(oxData.length).keys()],  cur:0, ok:0, no:0, done:new Array(oxData.length).fill(false), finished:false };
+
+// ═══════════ UTILS ═══════════
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b; };
+const norm = s => s.trim().replace(/\s+/g,' ').replace(/[.,!?]/g,'').toLowerCase();
+function checkAns(inp, ans) {
+  const i=norm(inp), a=norm(ans);
+  if(i===a) return true;
+  const words=a.split(' ').filter(w=>w.length>1);
+  return words.length>0 && words.every(w=>i.includes(w));
+}
+
+// ═══════════ TAB ═══════════
+function switchTab(btn, name) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.story-item').forEach(b=>{
+    b.classList.remove('active');
+    b.querySelector('.story-ring').classList.remove('active');
+    b.querySelector('.story-label').style.color='';
+    b.querySelector('.story-label').style.fontWeight='';
+  });
+  btn.classList.add('active');
+  btn.querySelector('.story-ring').classList.add('active');
+  if(name==='암송') renderVerses();
+  if(name==='전체보기') renderList();
+}
+
+// ═══════════ 단답형 ═══════════
+function toggleShuffle() {
+  danS.shuffled=!danS.shuffled;
+  const chip=document.getElementById('shuffleChip');
+  chip.classList.toggle('gradient', danS.shuffled);
+  chip.textContent = danS.shuffled ? '🔀 랜덤 ON' : '🔀 랜덤 출제';
+  restartQuiz('단답형');
+}
+
+function restartQuiz(type) {
+  if(type==='단답형'){
+    danS.idx = danS.shuffled ? shuffle([...Array(danData.length).keys()]) : [...Array(danData.length).keys()];
+    danS.cur=0; danS.ok=0; danS.no=0;
+    danS.done=new Array(danData.length).fill(false);
+    danS.finished=false;
+    renderDan();
+  } else {
+    oxS.idx=[...Array(oxData.length).keys()];
+    oxS.cur=0; oxS.ok=0; oxS.no=0;
+    oxS.done=new Array(oxData.length).fill(false);
+    oxS.finished=false;
+    renderOX();
+  }
+}
+
+function updateDanProg() {
+  const answered=danS.done.filter(Boolean).length, total=danS.idx.length;
+  document.getElementById('danLabel').textContent=`${answered} / ${total}`;
+  document.getElementById('danScoreText').innerHTML=`✅ ${danS.ok} &nbsp; ❌ ${danS.no}`;
+  const bars=document.getElementById('danBars');
+  if(!bars) return;
+  bars.innerHTML='';
+  for(let i=0;i<total;i++){
+    const bar=document.createElement('div'); bar.className='sp-bar';
+    const fill=document.createElement('div'); fill.className='sp-bar-fill';
+    fill.style.width = danS.done[i] ? '100%' : (i===danS.cur?'50%':'0%');
+    bar.appendChild(fill); bars.appendChild(bar);
+  }
+}
+
+function renderDan() {
+  updateDanProg();
+  const main=document.getElementById('danMain');
+  if(danS.finished){ renderDanDone(main); return; }
+  const item=danData[danS.idx[danS.cur]];
+  const q=danS.cur+1, total=danS.idx.length;
+  main.innerHTML=`
+    <div class="post-card">
+      <div class="post-top">
+        <div class="post-avatar">📝</div>
+        <div>
+          <div class="post-username">단답형 퀴즈</div>
+        </div>
+        <span class="post-badge">Q${q} / ${total}</span>
+      </div>
+      <div class="post-body">
+        <div class="q-counter">QUESTION ${q}</div>
+        <div class="question-text">${item.q}</div>
+        <div class="result-pill" id="dRes"></div>
+        <div class="input-wrap" id="dInpWrap">
+          <input class="answer-input" id="dInp" type="text" placeholder="정답을 입력하세요"
+            autocomplete="off" autocorrect="off"
+            onkeydown="if(event.key==='Enter') checkDan()">
+        </div>
+        <div class="btn-row" id="dBtns">
+          <button class="btn primary" onclick="checkDan()">확인하기</button>
+          <button class="btn ghost" onclick="showDanHint()">정답 보기</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row" id="dNav" style="display:none">
+      <button class="nav-btn" onclick="moveDan(-1)" ${danS.cur===0?'disabled':''}>← 이전</button>
+      <button class="nav-btn next" onclick="moveDan(1)">${danS.cur===total-1?'완료 🎉':'다음 →'}</button>
+    </div>`;
+  setTimeout(()=>document.getElementById('dInp')?.focus(),80);
+}
+
+function checkDan(){
+  const inp=document.getElementById('dInp'); if(!inp) return;
+  const val=inp.value.trim(); if(!val){ inp.style.borderColor='var(--wrong)'; setTimeout(()=>inp.style.borderColor='',800); return; }
+  const item=danData[danS.idx[danS.cur]];
+  const ok=checkAns(val,item.a);
+  if(!danS.done[danS.cur]){ ok?danS.ok++:danS.no++; danS.done[danS.cur]=true; }
+  inp.classList.add(ok?'correct':'wrong'); inp.disabled=true;
+  showDanResult(ok, item.a, false);
+  document.getElementById('dBtns').innerHTML='<button class="btn ghost" onclick="showDanHint()">정답 확인</button>';
+  document.getElementById('dNav').style.display='flex';
+  updateDanProg();
+}
+
+function showDanHint(){
+  const item=danData[danS.idx[danS.cur]];
+  if(!danS.done[danS.cur]){ danS.no++; danS.done[danS.cur]=true; }
+  const inp=document.getElementById('dInp');
+  if(inp&&!inp.disabled){ inp.disabled=true; }
+  showDanResult(false,item.a,true);
+  document.getElementById('dBtns').innerHTML='';
+  document.getElementById('dNav').style.display='flex';
+  updateDanProg();
+}
+
+function showDanResult(ok, ans, hint){
+  const box=document.getElementById('dRes'); if(!box) return;
+  if(hint){
+    box.className='result-pill hint'; box.style.display='block';
+    box.innerHTML=`<div class="result-pill-top"><span class="result-icon">💡</span><span class="result-tag">정답</span></div><div class="result-answer">${ans}</div>`;
+  } else {
+    box.className=`result-pill ${ok?'correct':'wrong'}`; box.style.display='block';
+    box.innerHTML=ok
+      ? `<div class="result-pill-top"><span class="result-icon">✅</span><span class="result-tag">정답!</span></div><div class="result-answer">${ans}</div>`
+      : `<div class="result-pill-top"><span class="result-icon">❌</span><span class="result-tag">오답</span></div><div class="result-answer">정답: ${ans}</div>`;
+  }
+}
+
+function moveDan(d){
+  const next=danS.cur+d;
+  if(next<0) return;
+  if(next>=danS.idx.length){ danS.finished=true; renderDan(); return; }
+  danS.cur=next; renderDan();
+}
+
+function renderDanDone(main){
+  const total=danS.idx.length, pct=Math.round(danS.ok/total*100);
+  const emoji=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'💪':'📖';
+  const msg=pct>=90?'완벽해요!':pct>=70?'훌륭해요!':pct>=50?'잘 하고 있어요!':'다시 도전해봐요!';
+  main.innerHTML=`
+    <div class="done-wrap">
+      <div class="done-gradient">${emoji}</div>
+      <div class="done-body">
+        <div class="done-title">${msg}</div>
+        <div class="done-sub">단답형 ${total}문제 완료</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-n">${danS.ok}</div><div class="stat-lbl">정답</div></div>
+          <div class="stat-box"><div class="stat-n">${danS.no}</div><div class="stat-lbl">오답</div></div>
+          <div class="stat-box"><div class="stat-n">${pct}%</div><div class="stat-lbl">정답률</div></div>
+        </div>
+        <div class="done-bar"><div class="done-bar-fill" id="dBarFill" style="width:0%"></div></div>
+        <div class="done-btns">
+          <button class="btn primary" onclick="restartQuiz('단답형')" style="flex:1">↺ 다시 풀기</button>
+          <button class="btn" onclick="danS.shuffled=true;restartQuiz('단답형')" style="flex:1">🔀 랜덤으로</button>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(()=>{ const f=document.getElementById('dBarFill'); if(f) f.style.width=pct+'%'; },100);
+}
+
+// ═══════════ OX ═══════════
+function updateOXProg(){
+  const answered=oxS.done.filter(Boolean).length, total=oxS.idx.length;
+  document.getElementById('oxLabel').textContent=`${answered} / ${total}`;
+  document.getElementById('oxScoreText').innerHTML=`✅ ${oxS.ok} &nbsp; ❌ ${oxS.no}`;
+  const bars=document.getElementById('oxBars'); if(!bars) return;
+  bars.innerHTML='';
+  for(let i=0;i<total;i++){
+    const bar=document.createElement('div'); bar.className='sp-bar';
+    const fill=document.createElement('div'); fill.className='sp-bar-fill';
+    fill.style.width=oxS.done[i]?'100%':(i===oxS.cur?'50%':'0%');
+    bar.appendChild(fill); bars.appendChild(bar);
+  }
+}
+
+function renderOX(){
+  updateOXProg();
+  const main=document.getElementById('oxMain');
+  if(oxS.finished){ renderOXDone(main); return; }
+  const item=oxData[oxS.idx[oxS.cur]];
+  const q=oxS.cur+1, total=oxS.idx.length;
+  main.innerHTML=`
+    <div class="post-card">
+      <div class="post-top">
+        <div class="post-avatar">⭕</div>
+        <div><div class="post-username">OX 퀴즈</div></div>
+        <span class="post-badge">Q${q} / ${total}</span>
+      </div>
+      <div class="post-body">
+        <div class="q-counter">OX QUESTION ${q}</div>
+        <div class="question-text">${item.q}</div>
+        <div class="result-pill" id="oRes"></div>
+        <div class="ox-wrap">
+          <button class="ox-btn o-btn" id="oxO" onclick="checkOX('O')">⭕<span>맞다</span></button>
+          <button class="ox-btn x-btn" id="oxX" onclick="checkOX('X')">✖<span>틀리다</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row" id="oNav" style="display:none">
+      <button class="nav-btn" onclick="moveOX(-1)" ${oxS.cur===0?'disabled':''}>← 이전</button>
+      <button class="nav-btn next" onclick="moveOX(1)">${oxS.cur===total-1?'완료 🎉':'다음 →'}</button>
+    </div>`;
+}
+
+function checkOX(choice){
+  const item=oxData[oxS.idx[oxS.cur]];
+  const ok=choice===item.a;
+  if(!oxS.done[oxS.cur]){ ok?oxS.ok++:oxS.no++; oxS.done[oxS.cur]=true; }
+  const oBtn=document.getElementById('oxO'), xBtn=document.getElementById('oxX');
+  oBtn.onclick=null; xBtn.onclick=null;
+  oBtn.style.cursor='default'; xBtn.style.cursor='default';
+  (item.a==='O'?oBtn:xBtn).classList.add('correct-pick');
+  if(!ok)(choice==='O'?oBtn:xBtn).classList.add('wrong-pick');
+  const box=document.getElementById('oRes');
+  box.className=`result-pill ${ok?'correct':'wrong'}`; box.style.display='block';
+  let html=ok
+    ? `<div class="result-pill-top"><span class="result-icon">✅</span><span class="result-tag">정답! (${item.a})</span></div>`
+    : `<div class="result-pill-top"><span class="result-icon">❌</span><span class="result-tag">오답! 정답은 ${item.a}</span></div>`;
+  if(item.exp) html+=`<div class="result-exp">📌 ${item.exp}</div>`;
+  box.innerHTML=html;
+  document.getElementById('oNav').style.display='flex';
+  updateOXProg();
+}
+
+function moveOX(d){
+  const next=oxS.cur+d;
+  if(next<0) return;
+  if(next>=oxS.idx.length){ oxS.finished=true; renderOX(); return; }
+  oxS.cur=next; renderOX();
+}
+
+function renderOXDone(main){
+  const total=oxS.idx.length, pct=Math.round(oxS.ok/total*100);
+  const emoji=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'💪':'📖';
+  const msg=pct>=90?'완벽해요!':pct>=70?'훌륭해요!':pct>=50?'잘 하고 있어요!':'다시 도전해봐요!';
+  main.innerHTML=`
+    <div class="done-wrap">
+      <div class="done-gradient">${emoji}</div>
+      <div class="done-body">
+        <div class="done-title">${msg}</div>
+        <div class="done-sub">OX 퀴즈 ${total}문제 완료</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-n">${oxS.ok}</div><div class="stat-lbl">정답</div></div>
+          <div class="stat-box"><div class="stat-n">${oxS.no}</div><div class="stat-lbl">오답</div></div>
+          <div class="stat-box"><div class="stat-n">${pct}%</div><div class="stat-lbl">정답률</div></div>
+        </div>
+        <div class="done-bar"><div class="done-bar-fill" id="oBarFill" style="width:0%"></div></div>
+        <div class="done-btns">
+          <button class="btn primary" onclick="restartQuiz('OX')" style="flex:1">↺ 다시 풀기</button>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(()=>{ const f=document.getElementById('oBarFill'); if(f) f.style.width=pct+'%'; },100);
+}
+
+// ═══════════ 암송구절 ═══════════
+function renderVerses(){
+  const main=document.getElementById('verseMain');
+  main.innerHTML=verseData.map((v,i)=>`
+    <div class="verse-wrap">
+      <div class="verse-card">
+        <div class="verse-head">
+          <span class="verse-ref">✦ ${v.ref}</span>
+          <span class="verse-num">${i+1} / ${verseData.length}</span>
+        </div>
+        <div class="verse-body">
+          <div class="verse-text blur" id="vt${i}" onclick="revealVerse(${i})">${v.text}</div>
+          <div class="verse-hint" id="vh${i}">👆 탭하여 보기</div>
+          <div class="verse-actions">
+            <button class="verse-like" onclick="this.style.color='var(--ig-pink)';this.children[0].textContent='❤️'">
+              <span>🤍</span> 암기완료
+            </button>
+            <button class="verse-reveal" onclick="revealVerse(${i})">보기</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function revealVerse(i){
+  document.getElementById('vt'+i).classList.remove('blur');
+  document.getElementById('vh'+i).style.display='none';
+}
+function revealAllVerses(){ verseData.forEach((_,i)=>revealVerse(i)); }
+function hideAllVerses(){
+  verseData.forEach((_,i)=>{
+    document.getElementById('vt'+i)?.classList.add('blur');
+    const h=document.getElementById('vh'+i); if(h) h.style.display='block';
+  });
+}
+
+// ═══════════ 전체보기 ═══════════
+function renderList(){
+  const main=document.getElementById('listMain');
+  main.innerHTML=`
+    <div>
+      <div class="list-header"><h3>📝 단답형</h3><span class="list-cnt">${danData.length}문제</span></div>
+      ${danData.map((d,i)=>`
+        <div class="list-item">
+          <div class="list-num">${i+1}</div>
+          <div>
+            <div class="list-q">${d.q}</div>
+            <span class="list-a">→ ${d.a}</span>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:24px;">
+      <div class="list-header"><h3>⭕ OX 퀴즈</h3><span class="list-cnt">${oxData.length}문제</span></div>
+      ${oxData.map((d,i)=>`
+        <div class="list-item">
+          <div class="list-ox-badge ${d.a}">${d.a}</div>
+          <div>
+            <div class="list-q">${d.q}</div>
+            ${d.exp?`<div class="list-exp">📌 ${d.exp}</div>`:''}
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:24px;">
+      <div class="list-header"><h3>📖 암송구절</h3><span class="list-cnt">${verseData.length}개</span></div>
+      ${verseData.map((v,i)=>`
+        <div class="list-item" style="flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="list-num">${i+1}</div>
+            <strong style="font-size:13px;color:var(--ig-purple)">${v.ref}</strong>
+          </div>
+          <div style="padding-left:32px;font-size:13px;line-height:1.9;white-space:pre-wrap;color:var(--gray4)">${v.text}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══════════ INIT ═══════════
+renderDan(); renderOX();
+</script>
+</body>
+</html>
