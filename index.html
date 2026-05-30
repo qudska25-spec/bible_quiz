@@ -378,6 +378,66 @@ body {
 .chip.active { background: var(--gray4); color: #fff; border-color: var(--gray4); }
 .chip.gradient { background: var(--ig-grad); color: #fff; border: none; box-shadow: 0 3px 10px rgba(220,39,67,.25); }
 
+/* ── 오답복습 ── */
+.review-banner {
+  margin: 0 12px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFF0F0, #FFF5F5);
+  border: 1.5px solid #ffc9c9;
+  display: flex; align-items: center; gap: 12px;
+  animation: fadeUp .3s ease;
+}
+.review-banner-icon { font-size: 28px; flex-shrink: 0; }
+.review-banner-info { flex: 1; }
+.review-banner-title { font-size: 13px; font-weight: 800; color: #c0392b; margin-bottom: 2px; }
+.review-banner-sub   { font-size: 11px; color: #e57373; }
+.review-banner-btn {
+  padding: 8px 14px; border-radius: 10px;
+  background: #FF4444; color: #fff; border: none;
+  font-family: inherit; font-size: 12px; font-weight: 800;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(255,68,68,.35);
+  transition: all .18s; flex-shrink: 0;
+}
+.review-banner-btn:hover { background: #e53935; transform: translateY(-1px); }
+
+.chip.review-chip {
+  background: #FFF0F0; color: #FF4444;
+  border-color: #ffc9c9;
+  display: none;
+}
+.chip.review-chip.show { display: inline-flex; align-items: center; gap: 4px; }
+
+.review-mode-bar {
+  background: linear-gradient(135deg, #FFF0F0, #FFF5F5);
+  border-bottom: 1.5px solid #ffc9c9;
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; color: #c0392b;
+}
+.review-mode-bar .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #FF4444;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.btn.review {
+  background: #FFF0F0; color: #FF4444;
+  border-color: #ffc9c9;
+}
+.btn.review:hover { background: #FFE0E0; }
+
+.done-review-box {
+  margin-top: 16px; padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFF0F0, #FFF5F5);
+  border: 1.5px solid #ffc9c9;
+}
+.done-review-title { font-size: 14px; font-weight: 800; color: #c0392b; margin-bottom: 4px; }
+.done-review-sub   { font-size: 12px; color: #e57373; margin-bottom: 12px; }
+
 /* ── 스크롤 ── */
 ::-webkit-scrollbar { width: 0; }
 
@@ -421,6 +481,17 @@ body {
   <div class="chip-bar">
     <button class="chip" id="shuffleChip" onclick="toggleShuffle()">🔀 랜덤 출제</button>
     <button class="chip" onclick="restartQuiz('단답형')">↺ 처음부터</button>
+    <button class="chip review-chip" id="danReviewChip" onclick="reviewQuiz('단답형')">❌ 오답복습 <span id="danWrongCnt">0</span>개</button>
+  </div>
+  <div id="danReviewBanner" style="display:none; padding: 0 12px 10px;">
+    <div class="review-banner">
+      <div class="review-banner-icon">📚</div>
+      <div class="review-banner-info">
+        <div class="review-banner-title">오답 문제가 있어요!</div>
+        <div class="review-banner-sub" id="danReviewBannerSub">틀린 문제만 다시 풀어보세요</div>
+      </div>
+      <button class="review-banner-btn" onclick="reviewQuiz('단답형')">복습하기</button>
+    </div>
   </div>
   <div class="story-progress show" id="danProg">
     <div class="sp-top">
@@ -436,6 +507,17 @@ body {
 <div id="sec-OX" class="section">
   <div class="chip-bar">
     <button class="chip" onclick="restartQuiz('OX')">↺ 처음부터</button>
+    <button class="chip review-chip" id="oxReviewChip" onclick="reviewQuiz('OX')">❌ 오답복습 <span id="oxWrongCnt">0</span>개</button>
+  </div>
+  <div id="oxReviewBanner" style="display:none; padding: 0 12px 10px;">
+    <div class="review-banner">
+      <div class="review-banner-icon">📚</div>
+      <div class="review-banner-info">
+        <div class="review-banner-title">오답 문제가 있어요!</div>
+        <div class="review-banner-sub" id="oxReviewBannerSub">틀린 문제만 다시 풀어보세요</div>
+      </div>
+      <button class="review-banner-btn" onclick="reviewQuiz('OX')">복습하기</button>
+    </div>
   </div>
   <div class="story-progress show" id="oxProg">
     <div class="sp-top">
@@ -681,8 +763,8 @@ const verseData = [
 ];
 
 // ═══════════ STATE ═══════════
-let danS = { idx: [...Array(danData.length).keys()], cur:0, ok:0, no:0, done:new Array(danData.length).fill(false), shuffled:false, finished:false };
-let oxS  = { idx: [...Array(oxData.length).keys()],  cur:0, ok:0, no:0, done:new Array(oxData.length).fill(false), finished:false };
+let danS = { idx: [...Array(danData.length).keys()], cur:0, ok:0, no:0, done:new Array(danData.length).fill(false), shuffled:false, finished:false, wrongList:new Set(), isReview:false };
+let oxS  = { idx: [...Array(oxData.length).keys()],  cur:0, ok:0, no:0, done:new Array(oxData.length).fill(false), finished:false, wrongList:new Set(), isReview:false };
 
 // ═══════════ UTILS ═══════════
 const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b; };
@@ -724,15 +806,28 @@ function restartQuiz(type) {
     danS.idx = danS.shuffled ? shuffle([...Array(danData.length).keys()]) : [...Array(danData.length).keys()];
     danS.cur=0; danS.ok=0; danS.no=0;
     danS.done=new Array(danData.length).fill(false);
-    danS.finished=false;
+    danS.finished=false; danS.isReview=false; danS.wrongList=new Set();
+    updateDanWrongUI();
     renderDan();
   } else {
     oxS.idx=[...Array(oxData.length).keys()];
     oxS.cur=0; oxS.ok=0; oxS.no=0;
     oxS.done=new Array(oxData.length).fill(false);
-    oxS.finished=false;
+    oxS.finished=false; oxS.isReview=false; oxS.wrongList=new Set();
+    updateOXWrongUI();
     renderOX();
   }
+}
+
+function updateDanWrongUI(){
+  const cnt = danS.wrongList.size;
+  const chip = document.getElementById('danReviewChip');
+  const banner = document.getElementById('danReviewBanner');
+  const cntEl = document.getElementById('danWrongCnt');
+  const subEl = document.getElementById('danReviewBannerSub');
+  if(chip) { chip.classList.toggle('show', cnt>0); if(cntEl) cntEl.textContent=cnt; }
+  if(banner) banner.style.display = (cnt>0 && danS.finished) ? 'block':'none';
+  if(subEl) subEl.textContent = `${cnt}개 틀린 문제를 다시 풀어보세요`;
 }
 
 function updateDanProg() {
@@ -756,12 +851,14 @@ function renderDan() {
   if(danS.finished){ renderDanDone(main); return; }
   const item=danData[danS.idx[danS.cur]];
   const q=danS.cur+1, total=danS.idx.length;
+  const reviewBar = danS.isReview ? `<div class="review-mode-bar"><div class="dot"></div>오답 복습 모드 · ${total}문제</div>` : '';
   main.innerHTML=`
+    ${reviewBar}
     <div class="post-card">
       <div class="post-top">
-        <div class="post-avatar">📝</div>
+        <div class="post-avatar">${danS.isReview?'🔁':'📝'}</div>
         <div>
-          <div class="post-username">단답형 퀴즈</div>
+          <div class="post-username">${danS.isReview?'오답 복습':'단답형 퀴즈'}</div>
         </div>
         <span class="post-badge">Q${q} / ${total}</span>
       </div>
@@ -790,25 +887,31 @@ function renderDan() {
 function checkDan(){
   const inp=document.getElementById('dInp'); if(!inp) return;
   const val=inp.value.trim(); if(!val){ inp.style.borderColor='var(--wrong)'; setTimeout(()=>inp.style.borderColor='',800); return; }
-  const item=danData[danS.idx[danS.cur]];
+  const origIdx=danS.idx[danS.cur];
+  const item=danData[origIdx];
   const ok=checkAns(val,item.a);
-  if(!danS.done[danS.cur]){ ok?danS.ok++:danS.no++; danS.done[danS.cur]=true; }
+  if(!danS.done[danS.cur]){
+    if(ok){ danS.ok++; danS.wrongList.delete(origIdx); }
+    else { danS.no++; danS.wrongList.add(origIdx); }
+    danS.done[danS.cur]=true;
+  }
   inp.classList.add(ok?'correct':'wrong'); inp.disabled=true;
   showDanResult(ok, item.a, false);
   document.getElementById('dBtns').innerHTML='<button class="btn ghost" onclick="showDanHint()">정답 확인</button>';
   document.getElementById('dNav').style.display='flex';
-  updateDanProg();
+  updateDanProg(); updateDanWrongUI();
 }
 
 function showDanHint(){
-  const item=danData[danS.idx[danS.cur]];
-  if(!danS.done[danS.cur]){ danS.no++; danS.done[danS.cur]=true; }
+  const origIdx=danS.idx[danS.cur];
+  const item=danData[origIdx];
+  if(!danS.done[danS.cur]){ danS.no++; danS.wrongList.add(origIdx); danS.done[danS.cur]=true; }
   const inp=document.getElementById('dInp');
   if(inp&&!inp.disabled){ inp.disabled=true; }
   showDanResult(false,item.a,true);
   document.getElementById('dBtns').innerHTML='';
   document.getElementById('dNav').style.display='flex';
-  updateDanProg();
+  updateDanProg(); updateDanWrongUI();
 }
 
 function showDanResult(ok, ans, hint){
@@ -833,30 +936,55 @@ function moveDan(d){
 
 function renderDanDone(main){
   const total=danS.idx.length, pct=Math.round(danS.ok/total*100);
+  const wrongCnt=danS.wrongList.size;
   const emoji=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'💪':'📖';
   const msg=pct>=90?'완벽해요!':pct>=70?'훌륭해요!':pct>=50?'잘 하고 있어요!':'다시 도전해봐요!';
+  const reviewBox = wrongCnt>0 ? `
+    <div class="done-review-box">
+      <div class="done-review-title">❌ 오답 ${wrongCnt}문제가 있어요</div>
+      <div class="done-review-sub">틀린 문제만 모아서 다시 풀어볼까요?</div>
+      <button class="btn review" style="width:100%;padding:13px;font-size:14px;font-weight:800;" onclick="reviewQuiz('단답형')">
+        🔁 오답 ${wrongCnt}개 복습하기
+      </button>
+    </div>` : `
+    <div style="padding:12px;background:#F0FFF4;border-radius:12px;border:1.5px solid #b2f5c8;text-align:center;font-size:13px;font-weight:700;color:#1a7a3c;">
+      🎯 오답이 없어요! 완벽하게 마스터했습니다!
+    </div>`;
   main.innerHTML=`
     <div class="done-wrap">
       <div class="done-gradient">${emoji}</div>
       <div class="done-body">
         <div class="done-title">${msg}</div>
-        <div class="done-sub">단답형 ${total}문제 완료</div>
+        <div class="done-sub">${danS.isReview?'오답 복습':'단답형'} ${total}문제 완료</div>
         <div class="stat-grid">
           <div class="stat-box"><div class="stat-n">${danS.ok}</div><div class="stat-lbl">정답</div></div>
           <div class="stat-box"><div class="stat-n">${danS.no}</div><div class="stat-lbl">오답</div></div>
           <div class="stat-box"><div class="stat-n">${pct}%</div><div class="stat-lbl">정답률</div></div>
         </div>
         <div class="done-bar"><div class="done-bar-fill" id="dBarFill" style="width:0%"></div></div>
-        <div class="done-btns">
-          <button class="btn primary" onclick="restartQuiz('단답형')" style="flex:1">↺ 다시 풀기</button>
+        ${reviewBox}
+        <div class="done-btns" style="margin-top:12px;">
+          <button class="btn primary" onclick="restartQuiz('단답형')" style="flex:1">↺ 처음부터</button>
           <button class="btn" onclick="danS.shuffled=true;restartQuiz('단답형')" style="flex:1">🔀 랜덤으로</button>
         </div>
       </div>
     </div>`;
   setTimeout(()=>{ const f=document.getElementById('dBarFill'); if(f) f.style.width=pct+'%'; },100);
+  updateDanWrongUI();
 }
 
 // ═══════════ OX ═══════════
+function updateOXWrongUI(){
+  const cnt = oxS.wrongList.size;
+  const chip = document.getElementById('oxReviewChip');
+  const banner = document.getElementById('oxReviewBanner');
+  const cntEl = document.getElementById('oxWrongCnt');
+  const subEl = document.getElementById('oxReviewBannerSub');
+  if(chip) { chip.classList.toggle('show', cnt>0); if(cntEl) cntEl.textContent=cnt; }
+  if(banner) banner.style.display = (cnt>0 && oxS.finished) ? 'block':'none';
+  if(subEl) subEl.textContent = `${cnt}개 틀린 문제를 다시 풀어보세요`;
+}
+
 function updateOXProg(){
   const answered=oxS.done.filter(Boolean).length, total=oxS.idx.length;
   document.getElementById('oxLabel').textContent=`${answered} / ${total}`;
@@ -877,11 +1005,13 @@ function renderOX(){
   if(oxS.finished){ renderOXDone(main); return; }
   const item=oxData[oxS.idx[oxS.cur]];
   const q=oxS.cur+1, total=oxS.idx.length;
+  const reviewBar = oxS.isReview ? `<div class="review-mode-bar"><div class="dot"></div>오답 복습 모드 · ${total}문제</div>` : '';
   main.innerHTML=`
+    ${reviewBar}
     <div class="post-card">
       <div class="post-top">
-        <div class="post-avatar">⭕</div>
-        <div><div class="post-username">OX 퀴즈</div></div>
+        <div class="post-avatar">${oxS.isReview?'🔁':'⭕'}</div>
+        <div><div class="post-username">${oxS.isReview?'오답 복습':'OX 퀴즈'}</div></div>
         <span class="post-badge">Q${q} / ${total}</span>
       </div>
       <div class="post-body">
@@ -901,9 +1031,14 @@ function renderOX(){
 }
 
 function checkOX(choice){
-  const item=oxData[oxS.idx[oxS.cur]];
+  const origIdx=oxS.idx[oxS.cur];
+  const item=oxData[origIdx];
   const ok=choice===item.a;
-  if(!oxS.done[oxS.cur]){ ok?oxS.ok++:oxS.no++; oxS.done[oxS.cur]=true; }
+  if(!oxS.done[oxS.cur]){
+    if(ok){ oxS.ok++; oxS.wrongList.delete(origIdx); }
+    else { oxS.no++; oxS.wrongList.add(origIdx); }
+    oxS.done[oxS.cur]=true;
+  }
   const oBtn=document.getElementById('oxO'), xBtn=document.getElementById('oxX');
   oBtn.onclick=null; xBtn.onclick=null;
   oBtn.style.cursor='default'; xBtn.style.cursor='default';
@@ -917,7 +1052,7 @@ function checkOX(choice){
   if(item.exp) html+=`<div class="result-exp">📌 ${item.exp}</div>`;
   box.innerHTML=html;
   document.getElementById('oNav').style.display='flex';
-  updateOXProg();
+  updateOXProg(); updateOXWrongUI();
 }
 
 function moveOX(d){
@@ -929,26 +1064,63 @@ function moveOX(d){
 
 function renderOXDone(main){
   const total=oxS.idx.length, pct=Math.round(oxS.ok/total*100);
+  const wrongCnt=oxS.wrongList.size;
   const emoji=pct>=90?'🏆':pct>=70?'🎉':pct>=50?'💪':'📖';
   const msg=pct>=90?'완벽해요!':pct>=70?'훌륭해요!':pct>=50?'잘 하고 있어요!':'다시 도전해봐요!';
+  const reviewBox = wrongCnt>0 ? `
+    <div class="done-review-box">
+      <div class="done-review-title">❌ 오답 ${wrongCnt}문제가 있어요</div>
+      <div class="done-review-sub">틀린 문제만 모아서 다시 풀어볼까요?</div>
+      <button class="btn review" style="width:100%;padding:13px;font-size:14px;font-weight:800;" onclick="reviewQuiz('OX')">
+        🔁 오답 ${wrongCnt}개 복습하기
+      </button>
+    </div>` : `
+    <div style="padding:12px;background:#F0FFF4;border-radius:12px;border:1.5px solid #b2f5c8;text-align:center;font-size:13px;font-weight:700;color:#1a7a3c;">
+      🎯 오답이 없어요! 완벽하게 마스터했습니다!
+    </div>`;
   main.innerHTML=`
     <div class="done-wrap">
       <div class="done-gradient">${emoji}</div>
       <div class="done-body">
         <div class="done-title">${msg}</div>
-        <div class="done-sub">OX 퀴즈 ${total}문제 완료</div>
+        <div class="done-sub">${oxS.isReview?'오답 복습':'OX 퀴즈'} ${total}문제 완료</div>
         <div class="stat-grid">
           <div class="stat-box"><div class="stat-n">${oxS.ok}</div><div class="stat-lbl">정답</div></div>
           <div class="stat-box"><div class="stat-n">${oxS.no}</div><div class="stat-lbl">오답</div></div>
           <div class="stat-box"><div class="stat-n">${pct}%</div><div class="stat-lbl">정답률</div></div>
         </div>
         <div class="done-bar"><div class="done-bar-fill" id="oBarFill" style="width:0%"></div></div>
-        <div class="done-btns">
-          <button class="btn primary" onclick="restartQuiz('OX')" style="flex:1">↺ 다시 풀기</button>
+        ${reviewBox}
+        <div class="done-btns" style="margin-top:12px;">
+          <button class="btn primary" onclick="restartQuiz('OX')" style="flex:1">↺ 처음부터</button>
         </div>
       </div>
     </div>`;
   setTimeout(()=>{ const f=document.getElementById('oBarFill'); if(f) f.style.width=pct+'%'; },100);
+  updateOXWrongUI();
+}
+
+// ═══════════ 오답복습 ═══════════
+function reviewQuiz(type){
+  if(type==='단답형'){
+    if(danS.wrongList.size===0) return;
+    danS.idx = shuffle([...danS.wrongList]);
+    danS.cur=0; danS.ok=0; danS.no=0;
+    danS.done=new Array(danS.idx.length).fill(false);
+    danS.finished=false; danS.isReview=true;
+    danS.wrongList=new Set();
+    updateDanWrongUI();
+    renderDan();
+  } else {
+    if(oxS.wrongList.size===0) return;
+    oxS.idx = shuffle([...oxS.wrongList]);
+    oxS.cur=0; oxS.ok=0; oxS.no=0;
+    oxS.done=new Array(oxS.idx.length).fill(false);
+    oxS.finished=false; oxS.isReview=true;
+    oxS.wrongList=new Set();
+    updateOXWrongUI();
+    renderOX();
+  }
 }
 
 // ═══════════ 암송구절 ═══════════
